@@ -1,41 +1,56 @@
-# ⚽ TorneosFut
+<h1 align="center">
+  <img src="https://api.iconify.design/tabler/ball-football.svg?color=%2322c55e" width="28" valign="middle"/>
+  TorneosFut
+</h1>
 
-Sistema para la **gestión y administración de torneos de fútbol**, desarrollado en **C# y Windows Forms**.
+<p align="center">
+  Sistema de escritorio para la gestión y administración de torneos de fútbol, desarrollado en C# con Windows Forms.
+</p>
 
-## 📌 Descripción
+<p align="center">
+  <img src="https://img.shields.io/badge/C%23-239120?style=flat&logo=csharp&logoColor=white" alt="C#">
+  <img src="https://img.shields.io/badge/.NET-512BD4?style=flat&logo=dotnet&logoColor=white" alt=".NET">
+  <img src="https://img.shields.io/badge/Windows%20Forms-0078D6?style=flat&logo=windows&logoColor=white" alt="Windows Forms">
+  <img src="https://img.shields.io/badge/Visual%20Studio-5C2D91?style=flat&logo=visualstudio&logoColor=white" alt="Visual Studio">
+  <img src="https://img.shields.io/badge/NuGet-004880?style=flat&logo=nuget&logoColor=white" alt="NuGet">
+  <img src="https://img.shields.io/github/license/eduaardok/TorneosFut" alt="License">
+  <img src="https://img.shields.io/github/last-commit/eduaardok/TorneosFut" alt="Last Commit">
+  <img src="https://img.shields.io/github/repo-size/eduaardok/TorneosFut" alt="Repo Size">
+</p>
 
-**TorneosFut** es una aplicación de escritorio desarrollada con C# que permite organizar y administrar información relacionada con torneos de fútbol.
+---
 
-El proyecto está desarrollado utilizando **Visual Studio**, **.NET** y **Windows Forms**.
+## <img src="https://api.iconify.design/tabler/info-circle.svg?color=%2338bdf8" width="20" valign="middle"/> Descripción
 
-## 🚀 Tecnologías
+**TorneosFut** es una aplicación de escritorio desarrollada en C# que permite organizar y administrar la información relacionada con torneos de fútbol. Está construida con **Visual Studio**, **.NET** y **Windows Forms**.
 
-* 💻 C#
-* 🖥️ .NET
-* 🎨 Windows Forms
-* 🔧 Visual Studio
-* 📦 NuGet
+## <img src="https://api.iconify.design/tabler/cpu.svg?color=%23a78bfa" width="20" valign="middle"/> Tecnologías
 
-## 📂 Estructura del proyecto
+<p>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg" width="18" valign="middle"/> C#<br>
+  <img src="https://cdn.simpleicons.org/dotnet/512BD4" width="18" valign="middle"/> .NET<br>
+  <img src="https://api.iconify.design/tabler/app-window.svg?color=%230078D6" width="18" valign="middle"/> Windows Forms<br>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/visualstudio/visualstudio-plain.svg" width="18" valign="middle"/> Visual Studio<br>
+  <img src="https://cdn.simpleicons.org/nuget/004880" width="18" valign="middle"/> NuGet
+</p>
+
+## <img src="https://api.iconify.design/tabler/trophy.svg?color=%23facc15" width="20" valign="middle"/> Funcionalidades
+
+- <img src="https://api.iconify.design/tabler/ball-football.svg?color=%2322c55e" width="16" valign="middle"/> Gestión de torneos
+- <img src="https://api.iconify.design/tabler/users.svg?color=%2338bdf8" width="16" valign="middle"/> Gestión de equipos
+- <img src="https://api.iconify.design/tabler/clipboard-text.svg?color=%23f472b6" width="16" valign="middle"/> Registro y administración de información
+- <img src="https://api.iconify.design/tabler/layout-dashboard.svg?color=%23a78bfa" width="16" valign="middle"/> Interfaz gráfica mediante Windows Forms
+- <img src="https://api.iconify.design/tabler/chart-bar.svg?color=%23fb923c" width="16" valign="middle"/> Organización de información relacionada con los torneos
+
+## <img src="https://api.iconify.design/tabler/folder-open.svg?color=%23fbbf24" width="20" valign="middle"/> Estructura del proyecto
 
 ```text
 TorneosFut/
-│
-├── Class/
-│   └── Clases y lógica del sistema
-│
-├── Form/
-│   └── Formularios de la aplicación
-│
-├── Properties/
-│   └── Configuración y propiedades
-│
-├── Resources/
-│   └── Recursos de la aplicación
-│
-├── media/
-│   └── Archivos multimedia
-│
+├── Class/          Clases y lógica del sistema
+├── Form/           Formularios de la aplicación
+├── Properties/      Configuración y propiedades
+├── Resources/       Recursos de la aplicación
+├── media/           Archivos multimedia
 ├── Program.cs
 ├── App.config
 ├── Settings.cs
@@ -44,58 +59,39 @@ TorneosFut/
 └── packages.config
 ```
 
-## ⚙️ Requisitos
+## <img src="https://api.iconify.design/tabler/list-check.svg?color=%2334d399" width="20" valign="middle"/> Requisitos
 
-Para ejecutar el proyecto necesitas:
+- Windows
+- Visual Studio
+- .NET compatible con el proyecto
+- NuGet
 
-* Windows
-* Visual Studio
-* .NET compatible con el proyecto
-* NuGet
+## <img src="https://api.iconify.design/tabler/download.svg?color=%2360a5fa" width="20" valign="middle"/> Instalación
 
-## 📥 Instalación
-
-### 1. Clonar el repositorio
+**1. Clonar el repositorio**
 
 ```bash
 git clone https://github.com/eduaardok/TorneosFut.git
 ```
 
-### 2. Entrar al proyecto
+**2. Entrar al proyecto**
 
 ```bash
 cd TorneosFut
 ```
 
-### 3. Abrir el proyecto
+**3. Abrir el proyecto**
 
-Abre el archivo:
+Abre el archivo `TorneosFut.sln` con Visual Studio.
 
-```text
-TorneosFut.sln
-```
+**4. Restaurar dependencias**
 
-con **Visual Studio**.
+Visual Studio restaurará automáticamente los paquetes NuGet necesarios.
 
-### 4. Restaurar dependencias
+**5. Ejecutar**
 
-Visual Studio se encargará de restaurar los paquetes NuGet necesarios.
+Presiona `F5` o selecciona **Iniciar** desde Visual Studio.
 
-### 5. Ejecutar
+## <img src="https://api.iconify.design/tabler/license.svg?color=%23f87171" width="20" valign="middle"/> Licencia
 
-Presiona:
-
-```text
-F5
-```
-
-o selecciona **Iniciar** desde Visual Studio.
-
-## 🏆 Funcionalidades
-
-* ⚽ Gestión de torneos.
-* 👥 Gestión de equipos.
-* 📝 Registro y administración de información.
-* 🖥️ Interfaz gráfica mediante Windows Forms.
-* 📊 Organización de información relacionada con los torneos.
-
+Este proyecto no especifica una licencia actualmente. Si deseas que otros puedan usar, modificar o distribuir el código, considera agregar un archivo `LICENSE`.
