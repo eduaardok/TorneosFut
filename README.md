@@ -105,7 +105,11 @@ Abre el archivo `TorneosFut.sln` con Visual Studio.
 
 Visual Studio restaurará automáticamente los paquetes NuGet necesarios.
 
-**5. Ejecutar**
+**5. Configurar la conexión**
+
+Copia `conexion.local.config.ejemplo` en la misma carpeta con el nombre `conexion.local.config` y escribe el servidor, la base y la cuenta de SQL Server de tu equipo. Ese archivo no se sube al repositorio.
+
+**6. Ejecutar**
 
 Presiona `F5` o selecciona **Iniciar** desde Visual Studio.
 
