@@ -1,0 +1,6 @@
+<appSettings>
+    <add key="Servidor" value="NOMBRE_DEL_SERVIDOR" />
+    <add key="BaseDatos" value="BDTorneosBetaV2" />
+    <add key="UsuarioInicial" value="USUARIO_SQL" />
+    <add key="ClaveInicial" value="CLAVE_SQL" />
+</appSettings>
