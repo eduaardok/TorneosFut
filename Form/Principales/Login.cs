@@ -144,6 +144,10 @@ namespace TorneosFut
             }
             else
             {
+                if (!conec.AbrirCon())
+                    return;
+                conec.CerrarCon();
+
                 string password = encrip.Encriptar(Txtclave.Text, "futxpert");
                 if (!csDatos.Login(txtUsuario.Text, password))
                 {

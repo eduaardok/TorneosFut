@@ -1,7 +1,9 @@
-﻿using System;
+﻿using Guna.UI2.WinForms;
+using System;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Windows.Forms;
 
 namespace TorneosFut
@@ -56,9 +58,21 @@ namespace TorneosFut
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error al abrir conexión: " + ex.Message);
+                Debug.WriteLine("Error al abrir conexión: " + ex.Message);
+                AvisarSinConexion();
                 return false;
             }
+        }
+        private void AvisarSinConexion()
+        {
+            Guna2MessageDialog msg = new Guna2MessageDialog();
+            msg.Caption = "SIN CONEXIÓN";
+            msg.Text = "No se pudo conectar con el servidor. Compruebe que SQL Server esté encendido y revise la configuración de conexión.";
+            msg.Buttons = MessageDialogButtons.OK;
+            msg.Icon = MessageDialogIcon.Error;
+            msg.Style = MessageDialogStyle.Dark;
+            msg.Parent = Form.ActiveForm;
+            msg.Show();
         }
         public bool CerrarCon()
         {
@@ -73,10 +87,7 @@ namespace TorneosFut
         {
             DataTable data = new DataTable();
             if (!AbrirCon())
-            {
-                MessageBox.Show("No se pudo abrir la conexión a la base de datos.");
                 return data;
-            }
 
             try
             {
@@ -103,7 +114,9 @@ namespace TorneosFut
         }
         public bool Consulta(string consul, params SqlParameter[] parametros)
         {
-            AbrirCon();
+            if (!AbrirCon())
+                return false;
+
             try
             {
                 using (SqlCommand consulta = new SqlCommand(consul, conec))
