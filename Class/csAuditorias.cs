@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,20 +23,23 @@ namespace TorneosFut
             {
                 if (csConexion.Usuario == "FutXpert")
                 {
-                    dt = csConexion.ListDGV($"Select * from AuditoriaCambios where IDUsuario like '%{filtro}%' or TipoCambio like '%{filtro}%'" +
-                                         $" or TablaAfectada like '%{filtro}%'");
+                    dt = csConexion.ListDGV("Select * from AuditoriaCambios where IDUsuario like '%' + @filtro + '%' or TipoCambio like '%' + @filtro + '%'" +
+                                         " or TablaAfectada like '%' + @filtro + '%'",
+                                         new SqlParameter("@filtro", filtro));
                 }
                 else
                 {
-                    dt = csConexion.ListDGV($"Select * from AuditoriaCambios where IDUsuario like '%{csConexion.Usuario}%' and (TipoCambio like '%{filtro}%'" +
-                                        $" or TablaAfectada like '%{filtro}%')");
+                    dt = csConexion.ListDGV("Select * from AuditoriaCambios where IDUsuario like '%' + @usuario + '%' and (TipoCambio like '%' + @filtro + '%'" +
+                                        " or TablaAfectada like '%' + @filtro + '%')",
+                                        new SqlParameter("@usuario", csConexion.Usuario), new SqlParameter("@filtro", filtro));
                 }
             }
             else
             {
                 if (csConexion.Usuario == "FutXpert")
                 {
-                    dt = csConexion.ListDGV($"Select * from AuditoriaSesion where Usuario like '%{filtro}%'");
+                    dt = csConexion.ListDGV("Select * from AuditoriaSesion where Usuario like '%' + @filtro + '%'",
+                                         new SqlParameter("@filtro", filtro));
                 }
                 else
                 {
