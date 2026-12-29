@@ -138,38 +138,31 @@ namespace TorneosFut
 
         private void btnBronce_CheckedChanged(object sender, EventArgs e)
         {
-            if (btnBronce.Checked)
-            {
-                btnPlata.Checked = false;
-                btnOro.Checked = false;
-            }
-            panelBronce.CustomBorderColor = Color.FromArgb(251, 3, 140);
-            panelPlata.CustomBorderColor = Color.White;
-            panelOro.CustomBorderColor = Color.White;
+            MarcarNivel(btnBronce, panelBronce);
         }
 
         private void btnPlata_CheckedChanged(object sender, EventArgs e)
         {
-            if (btnPlata.Checked)
-            {
-                btnBronce.Checked = false;
-                btnOro.Checked = false;
-            }
-            panelPlata.CustomBorderColor = Color.FromArgb(251, 3, 140);
-            panelBronce.CustomBorderColor = Color.White;
-            panelOro.CustomBorderColor = Color.White;
+            MarcarNivel(btnPlata, panelPlata);
         }
 
         private void btnOro_CheckedChanged(object sender, EventArgs e)
         {
-            if (btnOro.Checked)
+            MarcarNivel(btnOro, panelOro);
+        }
+
+        private void MarcarNivel(RadioButton boton, Guna.UI2.WinForms.Guna2Panel panel)
+        {
+            if (boton.Checked)
             {
-                btnBronce.Checked = false;
-                btnPlata.Checked = false;
+                if (boton != btnBronce) btnBronce.Checked = false;
+                if (boton != btnPlata) btnPlata.Checked = false;
+                if (boton != btnOro) btnOro.Checked = false;
             }
-            panelOro.CustomBorderColor = Color.FromArgb(251, 3, 140);
-            panelPlata.CustomBorderColor = Color.White;
             panelBronce.CustomBorderColor = Color.White;
+            panelPlata.CustomBorderColor = Color.White;
+            panelOro.CustomBorderColor = Color.White;
+            panel.CustomBorderColor = Color.FromArgb(251, 3, 140);
         }
 
         private void btnEquipos_Click(object sender, EventArgs e)
