@@ -121,78 +121,83 @@ namespace Usuarios
                 txtClaveBD.Text = csEncriptar.Desencriptar(csDatos.ObtenerClaveBDPorID(id), "futxpert");
             }
         }
-        bool Validaciones()
+
+        private bool Validaciones()
         {
-            if(txtNombre.Text.Length<5) //esto para validar el nombre ingresado
-            {
-                lblaNombre.Text = "Longitud mínima: 5 caracteres";
-                return false;
-            }
-            else
-            {
-                if (!csValidaciones.ValidarNombre(txtNombre.Text, id))
-                {
-                    lblaNombre.Text = "El nombre ya está en uso";
-                    return false;
-                }
-            }
-            if (txtUsuarioApp.Text.Length < 5) //esto para validar el usuario de app ingresado
-            {
-                lblaUsuarioApp.Text = "Longitud mínima: 5 caracteres";
-                return false;
-            }
-            else
-            {
-                if (!csValidaciones.ValidarUsuario(txtUsuarioApp.Text, id))
-                {
-                    lblaUsuarioApp.Text = "El nombre de usuario ya está en uso";
-                    return false;
-                }
-            }
-            if (txtUsuarioBD.Text.Length < 5) //esto para validar el usuario de bd
-            {
-                lblaUsuarioBD.Text = "Longitud mínima: 5 caracteres";
-                return false;
-            }
-            else
-            {
-                if (!csValidaciones.ValidarUsuarioBD(txtUsuarioBD.Text, id))
-                {
-                    lblaUsuarioBD.Text = "El nombre de usuario ya está en uso";
-                    return false;
-                }
-            }
-            if (txtCorreo.Text.Length < 5) //esto para validar el correo
-            {
-                lblaUsuarioBD.Text = "Longitud mínima: 5 caracteres";
-                return false;
-            }
-            else
-            {
-                if(cmbCorreos.SelectedIndex==-1)
-                {
-                    lblaMail.Text = "Seleccione un tipo de correo";
-                    return false;
-                }
-                if (!csValidaciones.ValidarCorreo(txtCorreo.Text+cmbCorreos.Text, id))
-                {
-                    lblaMail.Text = "El correo ya está en uso";
-                    return false;
-                }
-            }
-            if (txtClaveApp.Text.Length < 5) //esto para validar la clave app
-            {
-                lblaClaveApp.Text = "Longitud mínima: 5 caracteres";
-                return false;
-            }
-            if (txtClaveBD.Text.Length < 5) //esto para validar la clave app
-            {
-                lblaClaveBD.Text = "Longitud mínima: 5 caracteres";
-                return false;
-            }
-            return true;
+            LimpiarAvisos();
+            return ValidarNombre()
+                && ValidarUsuarioApp()
+                && ValidarUsuarioBD()
+                && ValidarCorreo()
+                && ValidarLongitud(txtClaveApp.Text, lblaClaveApp)
+                && ValidarLongitud(txtClaveBD.Text, lblaClaveBD);
         }
 
+        private void LimpiarAvisos()
+        {
+            lblaNombre.Text = lblaUsuarioApp.Text = lblaUsuarioBD.Text = "*";
+            lblaCorreo.Text = lblaMail.Text = "*";
+            lblaClaveApp.Text = lblaClaveBD.Text = "*";
+        }
+
+        private static bool ValidarLongitud(string texto, Label aviso)
+        {
+            const int minimo = 5;
+            if (texto.Length >= minimo)
+                return true;
+
+            aviso.Text = $"Longitud mínima: {minimo} caracteres";
+            return false;
+        }
+
+        private bool ValidarNombre()
+        {
+            if (!ValidarLongitud(txtNombre.Text, lblaNombre))
+                return false;
+            if (csValidaciones.ValidarNombre(txtNombre.Text, id))
+                return true;
+
+            lblaNombre.Text = "El nombre ya está en uso";
+            return false;
+        }
+
+        private bool ValidarUsuarioApp()
+        {
+            if (!ValidarLongitud(txtUsuarioApp.Text, lblaUsuarioApp))
+                return false;
+            if (csValidaciones.ValidarUsuario(txtUsuarioApp.Text, id))
+                return true;
+
+            lblaUsuarioApp.Text = "El nombre de usuario ya está en uso";
+            return false;
+        }
+
+        private bool ValidarUsuarioBD()
+        {
+            if (!ValidarLongitud(txtUsuarioBD.Text, lblaUsuarioBD))
+                return false;
+            if (csValidaciones.ValidarUsuarioBD(txtUsuarioBD.Text, id))
+                return true;
+
+            lblaUsuarioBD.Text = "El nombre de usuario ya está en uso";
+            return false;
+        }
+
+        private bool ValidarCorreo()
+        {
+            if (!ValidarLongitud(txtCorreo.Text, lblaCorreo))
+                return false;
+            if (cmbCorreos.SelectedIndex == -1)
+            {
+                lblaMail.Text = "Seleccione un tipo de correo";
+                return false;
+            }
+            if (csValidaciones.ValidarCorreo(txtCorreo.Text + cmbCorreos.Text, id))
+                return true;
+
+            lblaCorreo.Text = "El correo ya está en uso";
+            return false;
+        }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
