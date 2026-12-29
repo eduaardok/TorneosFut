@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml.Linq;
 
 namespace TorneosFut.Class
 {
@@ -139,14 +140,16 @@ namespace TorneosFut.Class
         public DataTable ListadeEquiposFiltro(string filtro)
         {
             DataTable dt;
-            dt = conexion.ListDGV($"select IDEquipo,IDEstadio,NombreEquipo,Presidente,Genero,EquipacionLocal,EquipacionVisitante from Equipo where IDEquipo like '%{filtro}%' " +
-                                 $"or NombreEquipo like '%{filtro}%'");
+            dt = conexion.ListDGV("select IDEquipo,IDEstadio,NombreEquipo,Presidente,Genero,EquipacionLocal,EquipacionVisitante from Equipo where IDEquipo like '%' + @filtro + '%' " +
+                                 "or NombreEquipo like '%' + @filtro + '%'",
+                                 new SqlParameter("@filtro", filtro));
             return dt;
         }
         public DataTable ListadeNameEquiposFiltro(string filtro, string idTorneo)
         {
             DataTable dt;
-            dt = conexion.ListDGV($"select * from (select E.IDEquipo, E.NombreEquipo as Nombre, E.Presidente from Equipo E left join InscripcionEquipo I on E.IDEquipo = I.IDEquipo and I.IDTorneo = {idTorneo} where I.IDEquipo is null) x where IDEquipo like '%{filtro}%' or Nombre like '%{filtro}%'");
+            dt = conexion.ListDGV("select * from (select E.IDEquipo, E.NombreEquipo as Nombre, E.Presidente from Equipo E left join InscripcionEquipo I on E.IDEquipo = I.IDEquipo and I.IDTorneo = @idTorneo where I.IDEquipo is null) x where IDEquipo like '%' + @filtro + '%' or Nombre like '%' + @filtro + '%'",
+                                 new SqlParameter("@idTorneo", idTorneo), new SqlParameter("@filtro", filtro));
             return dt;
         }
         public string Imagen(string i)
@@ -155,6 +158,20 @@ namespace TorneosFut.Class
             dt.DataSource = conexion.ListDGV($"Select ImagenEntrenador from Entrenador where IDEntrenador = '{i}'");
             string img = dt.Rows[0].Cells[0].Value.ToString();
             return img;
+        }
+        private string CrearXmlEquipo()
+        {
+            XElement equipos = new XElement("Equipos",
+                new XElement("Equipo",
+                    new XElement("IDEquipo", IDEquipo),
+                    new XElement("IDEstadio", IDEstadio),
+                    new XElement("NombreEquipo", NombreEquipo),
+                    new XElement("Genero", Genero),
+                    new XElement("EquipacionLocal", EquipacionLocal),
+                    new XElement("EquipacionVisitante", EquipacionVisitante),
+                    new XElement("ImagenEscudo", ImagenEscudo),
+                    new XElement("Presidente", Presidente)));
+            return equipos.ToString();
         }
         public bool AgregarEquipo(string idEquipo, string idEstadio, string nombre, string genero, string equipacionLocal, string equipacionVisitante, string imagen, string presidente)
         {
@@ -167,20 +184,7 @@ namespace TorneosFut.Class
             ImagenEscudo = imagen.Trim();
             Presidente = presidente.Trim();
 
-            string xmlEquipo =
-                "<Equipos>" +
-                "    <Equipo>" +
-                $"        <IDEquipo>{IDEquipo}</IDEquipo>" +
-                $"        <IDEstadio>{IDEstadio}</IDEstadio>" +
-                $"        <NombreEquipo>{NombreEquipo}</NombreEquipo>" +
-                $"        <Genero>{Genero}</Genero>" +
-                $"        <EquipacionLocal>{EquipacionLocal}</EquipacionLocal>" +
-                $"        <EquipacionVisitante>{EquipacionVisitante}</EquipacionVisitante>" +
-                $"        <ImagenEscudo>{ImagenEscudo}</ImagenEscudo>" +
-                $"        <Presidente>{Presidente}</Presidente>" +
-                "    </Equipo>" +
-                "</Equipos>";
-            if (conexion.Consulta($"declare @cadenaa varchar(MAX) = '{xmlEquipo}'; exec spRegistraEquipo @cadenaa;"))
+            if (conexion.Consulta("exec spRegistraEquipo @cadenaa;", new SqlParameter("@cadenaa", CrearXmlEquipo())))
                 return true;
             else
                 return false;
@@ -208,20 +212,7 @@ namespace TorneosFut.Class
             ImagenEscudo = imagen.Trim();
             Presidente = presidente.Trim();
 
-            string xmlEquipo =
-                "<Equipos>" +
-                "    <Equipo>" +
-                $"        <IDEquipo>{IDEquipo}</IDEquipo>" +
-                $"        <IDEstadio>{IDEstadio}</IDEstadio>" +
-                $"        <NombreEquipo>{NombreEquipo}</NombreEquipo>" +
-                $"        <Genero>{Genero}</Genero>" +
-                $"        <EquipacionLocal>{EquipacionLocal}</EquipacionLocal>" +
-                $"        <EquipacionVisitante>{EquipacionVisitante}</EquipacionVisitante>" +
-                $"        <ImagenEscudo>{ImagenEscudo}</ImagenEscudo>" +
-                $"        <Presidente>{Presidente}</Presidente>" +
-                "    </Equipo>" +
-                "</Equipos>";
-            if (conexion.Consulta($"declare @cadenaa varchar(MAX) = '{xmlEquipo}'; exec spEditarEquipo @cadenaa;"))
+            if (conexion.Consulta("exec spEditarEquipo @cadenaa;", new SqlParameter("@cadenaa", CrearXmlEquipo())))
                 return true;
             else
                 return false;
