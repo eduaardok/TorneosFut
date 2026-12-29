@@ -220,7 +220,6 @@ namespace TorneosFut
                 if (csEquipo.AgregarEquipo(IdEquipo, IdEstadio, nombre, genero, Eqlocal, Eqvisitante, imagen + Path.GetExtension(filename), presidente))
                 {
                     csImagenes.guardarIMG(filename, imagen);
-                    MessageBox.Show("Equipo registrado correctamente");
                     return true;
                 }
                 else
@@ -228,7 +227,7 @@ namespace TorneosFut
             }
             else
             {
-                return true;
+                return false;
             }
         }
         public bool InsertarJugador( TextBox Txtnombre, TextBox txtapellido, ComboBox cmbsexo, DateTimePicker dtpNacimiento,
