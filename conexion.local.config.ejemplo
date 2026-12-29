@@ -3,4 +3,6 @@
     <add key="BaseDatos" value="BDTorneosBetaV2" />
     <add key="UsuarioInicial" value="USUARIO_SQL" />
     <add key="ClaveInicial" value="CLAVE_SQL" />
+    <add key="CorreoRemitente" value="CORREO_GMAIL" />
+    <add key="ClaveCorreo" value="CLAVE_DE_APLICACION" />
 </appSettings>
