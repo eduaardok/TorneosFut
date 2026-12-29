@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Xml.Linq;
 using System.Drawing;
 using System.Linq;
 using System.Text;
@@ -66,53 +67,22 @@ namespace TorneosFut
         #region Login
         public string UsuarioBDDeNombreUsuario(string u)
         {
-            DataTable dt = csConexion.ListDGV($"select NombreUsuarioBD from Usuario where NombreUsuario='{u}'");
-               return $"{dt.Rows[0][0].ToString()}";
+            DataTable dt = csConexion.ListDGV("select NombreUsuarioBD from Usuario where NombreUsuario = @usuario",
+                new SqlParameter("@usuario", SqlDbType.VarChar) { Value = u ?? string.Empty });
+            return dt.Rows[0][0].ToString();
         }
         public string ClaveBDDeNombreUsuario(string u)
         {
-            DataTable dt = csConexion.ListDGV($"select ClaveBD from Usuario where NombreUsuario='{u}'");
-                return $"{dt.Rows[0][0].ToString()}";
+            DataTable dt = csConexion.ListDGV("select ClaveBD from Usuario where NombreUsuario = @usuario",
+                new SqlParameter("@usuario", SqlDbType.VarChar) { Value = u ?? string.Empty });
+            return dt.Rows[0][0].ToString();
         }
         #endregion
 
-        #region Usuario base de datos
-        /*public bool NuevoLogin(string user, string pass)
+        private static SqlParameter ParametroId(string id)
         {
-            conexion.Database = "master";
-            string consul = $"IF NOT EXISTS (SELECT * FROM sys.server_principals WHERE name = '{user}') BEGIN " +
-                $"CREATE LOGIN {user} WITH PASSWORD = '{pass}'; END" +
-                $"  USE BDTorneosBetaV2; IF NOT EXISTS (SELECT * FROM sys.database_principals WHERE name = '{user}') " +
-                $"   BEGIN CREATE USER {user} FOR LOGIN {user};ALTER ROLE db_owner ADD MEMBER {user}; END";
-            if(conexion.Consulta(consul))
-            {
-                conexion.Database = "BDTorneosBetaV2";
-                return true;
-            }
-            else
-            {
-                conexion.Database = "BDTorneosBetaV2";
-                return false;
-            }
-
-        }*/
-       /* public bool NuevaClaveLogin(string user, string pass)
-        {
-            conexion.Database = "master";
-            string consul = $"ALTER LOGIN {user} WITH PASSWORD = '{pass}';";
-            if (conexion.Consulta(consul))
-            {
-                conexion.Database = "BDTorneosBetaV2";
-                return true;
-            }
-            else
-            {
-                conexion.Database = "BDTorneosBetaV2";
-                return false;
-            }
-
-        }*/
-        #endregion
+            return new SqlParameter("@id", SqlDbType.Int) { Value = int.Parse(id) };
+        }
 
         #region DevolverCampo
         public string IDUsuarioSeleccionado(DataGridView dgv)
@@ -121,50 +91,59 @@ namespace TorneosFut
         }
         public int IDUsuarioDeNombreUsuario(string nombreusuario)
         {
-            DataTable dt = csConexion.ListDGV($"select IDUsuario from Usuario where NombreUsuario='{nombreusuario}'");
+            DataTable dt = csConexion.ListDGV("select IDUsuario from Usuario where NombreUsuario = @usuario",
+                new SqlParameter("@usuario", SqlDbType.VarChar) { Value = nombreusuario ?? string.Empty });
             return int.Parse(dt.Rows[0][0].ToString());
         }
         public string ClaveUsuarioDeNombreUsuario(string nombreusuario)
         {
-            DataTable dt = csConexion.ListDGV($"select ClaveUsuario from Usuario where NombreUsuario='{nombreusuario}'");
+            DataTable dt = csConexion.ListDGV("select ClaveUsuario from Usuario where NombreUsuario = @usuario",
+                new SqlParameter("@usuario", SqlDbType.VarChar) { Value = nombreusuario ?? string.Empty });
             if (dt.Rows.Count > 0)
                 return dt.Rows[0][0].ToString();
             else
-                return " ";
+                return null;
         }
         public string NombreDeID(string id)
         {
-            DataTable dt = csConexion.ListDGV($"select Nombres from Usuario where IDUsuario={id}");
+            DataTable dt = csConexion.ListDGV("select Nombres from Usuario where IDUsuario = @id",
+                ParametroId(id));
             return dt.Rows[0][0].ToString();
         }
         public string UsuarioDeID(string id)
         {
-            DataTable dt = csConexion.ListDGV($"select NombreUsuario from Usuario where IDUsuario={id}");
+            DataTable dt = csConexion.ListDGV("select NombreUsuario from Usuario where IDUsuario = @id",
+                ParametroId(id));
             return dt.Rows[0][0].ToString();
         }
         public string ClaveDeID(string id)
         {
-            DataTable dt = csConexion.ListDGV($"select ClaveUsuario from Usuario where IDUsuario={id}");
+            DataTable dt = csConexion.ListDGV("select ClaveUsuario from Usuario where IDUsuario = @id",
+                ParametroId(id));
             return dt.Rows[0][0].ToString();
         }
         public string CorreoDeID(string id)
         {
-            DataTable dt = csConexion.ListDGV($"select Correo from Usuario where IDUsuario={id}");
+            DataTable dt = csConexion.ListDGV("select Correo from Usuario where IDUsuario = @id",
+                ParametroId(id));
             return dt.Rows[0][0].ToString();
         }
         public string UsuarioBDDeID(string id)
         {
-            DataTable dt = csConexion.ListDGV($"select NombreUsuarioBD from Usuario where IDUsuario={id}");
+            DataTable dt = csConexion.ListDGV("select NombreUsuarioBD from Usuario where IDUsuario = @id",
+                ParametroId(id));
             return dt.Rows[0][0].ToString();
         }
         public string ClaveBDDeID(string id)
         {
-            DataTable dt = csConexion.ListDGV($"select ClaveBD from Usuario where IDUsuario={id}");
+            DataTable dt = csConexion.ListDGV("select ClaveBD from Usuario where IDUsuario = @id",
+                ParametroId(id));
             return dt.Rows[0][0].ToString();
         }
         public string UsuarioDeCorreo(string correo)
         {
-            DataTable dt = csConexion.ListDGV($"select NombreUsuario from Usuario where Correo='{correo}'");
+            DataTable dt = csConexion.ListDGV("select NombreUsuario from Usuario where Correo = @correo",
+                new SqlParameter("@correo", SqlDbType.VarChar) { Value = correo ?? string.Empty });
             if (dt.Rows.Count > 0)
                 return dt.Rows[0][0].ToString();
             else
@@ -172,7 +151,8 @@ namespace TorneosFut
         }
         public string ClaveoDeCorreo(string correo)
         {
-            DataTable dt = csConexion.ListDGV($"select ClaveUsuario from Usuario where Correo='{correo}'");
+            DataTable dt = csConexion.ListDGV("select ClaveUsuario from Usuario where Correo = @correo",
+                new SqlParameter("@correo", SqlDbType.VarChar) { Value = correo ?? string.Empty });
             if (dt.Rows.Count > 0)
                 return dt.Rows[0][0].ToString();
             else
@@ -207,15 +187,14 @@ namespace TorneosFut
         }
         public DataTable ListaDeUsuariosFiltro(bool m, string filtro)
         {
-            DataTable dt;
-            if (m)
-               dt = csConexion.ListDGV($"Select * from Usuario where IDUsuario like '%{filtro}%' or Nombres like '%{filtro}%'" +
-                                        $" or NombreUsuario like '%{filtro}%' or NombreUsuarioBD like '%{filtro}%'");
-            else
-                dt = csConexion.ListDGV($"Select IDUsuario, Nombres, NombreUsuario, Correo, NombreUsuarioBD from Usuario where IDUsuario like '%{filtro}%' or Nombres like '%{filtro}%'" +
-                                    $" or NombreUsuario like '%{filtro}%' or NombreUsuarioBD like '%{filtro}%'");
+            const string condiciones = " where IDUsuario like @filtro or Nombres like @filtro" +
+                                       " or NombreUsuario like @filtro or NombreUsuarioBD like @filtro";
+            string consulta = m
+                ? "select * from Usuario"
+                : "select IDUsuario, Nombres, NombreUsuario, Correo, NombreUsuarioBD from Usuario";
 
-            return dt;
+            return csConexion.ListDGV(consulta + condiciones,
+                new SqlParameter("@filtro", SqlDbType.VarChar) { Value = "%" + filtro + "%" });
         }
         #endregion
 
@@ -228,21 +207,9 @@ namespace TorneosFut
             Correo = correo;
             NombreUsuarioBD = nombreusuariobd;
             ClaveBD = clavebd;
-            string xmlUsuario =
-                "<Usuarios>" +
-                "    <Usuario>" +
-                $"        <Nombres>{nombre}</Nombres>" +
-                $"        <NombreUsuario>{nombreusuario}</NombreUsuario>" +
-                $"        <ClaveUsuario>{clave}</ClaveUsuario>" +
-                $"        <Correo>{correo}</Correo>" +
-                $"        <NombreUsuarioBD>{nombreusuariobd}</NombreUsuarioBD>" +
-                $"        <ClaveBD>{clavebd}</ClaveBD>" +
-                $"        <BD>{bdNoEnc}</BD>" +
-                "    </Usuario>" +
-                "</Usuarios>";
-            string consultaSQL = $"DECLARE @Datos varchar(MAX) = '{xmlUsuario}'; EXEC spRegistrarUsuario @Datos;";
-
-            return csConexion.Consulta(consultaSQL);
+            XElement datos = DatosUsuario(new XElement("BD", bdNoEnc));
+            return csConexion.Consulta("EXEC spRegistrarUsuario @datos",
+                new SqlParameter("@datos", SqlDbType.VarChar, -1) { Value = datos.ToString(SaveOptions.DisableFormatting) });
         }
         #endregion
 
@@ -256,24 +223,29 @@ namespace TorneosFut
             Correo = correo;
             NombreUsuarioBD = nombreusuariobd;
             ClaveBD = clavebd;
-            string xmlUsuario =
-            "<Usuarios>" +
-            "    <Usuario>" +
-            $"        <IDUsuario>{IDUsuario}</IDUsuario>" +
-            $"        <Nombres>{Nombres}</Nombres>" +
-            $"        <NombreUsuario>{NombreUsuario}</NombreUsuario>" +
-            $"        <ClaveUsuario>{ClaveUsuario}</ClaveUsuario>" +
-            $"        <Correo>{Correo}</Correo>" +
-            $"        <NombreUsuarioBD>{NombreUsuarioBD}</NombreUsuarioBD>" +
-            $"        <ClaveBD>{ClaveBD}</ClaveBD>" +
-            "    </Usuario>" +
-            "</Usuarios>";
-            string consultaSQL = $"DECLARE @Datos XML = '{xmlUsuario}'; EXEC spEditarUsuario @Datos;";
-            return csConexion.Consulta(consultaSQL);
+            XElement datos = DatosUsuario(new XElement("IDUsuario", int.Parse(id)));
+            return csConexion.Consulta("EXEC spEditarUsuario @datos",
+                new SqlParameter("@datos", SqlDbType.Xml) { Value = datos.ToString(SaveOptions.DisableFormatting) });
         }
+
+        private XElement DatosUsuario(XElement campoAdicional)
+        {
+            return new XElement("Usuarios",
+                new XElement("Usuario",
+                    new XElement("Nombres", Nombres),
+                    new XElement("NombreUsuario", NombreUsuario),
+                    new XElement("ClaveUsuario", ClaveUsuario),
+                    new XElement("Correo", Correo),
+                    new XElement("NombreUsuarioBD", NombreUsuarioBD),
+                    new XElement("ClaveBD", ClaveBD),
+                    campoAdicional));
+        }
+
         public bool NuevaClaveUsuario(string clave, string id)
         {
-            return csConexion.Consulta($"update Usuario set ClaveUsuario='{clave}' where IDUsuario={id}");
+            return csConexion.Consulta("update Usuario set ClaveUsuario = @clave where IDUsuario = @id",
+                new SqlParameter("@clave", SqlDbType.VarChar) { Value = clave },
+                ParametroId(id));
         }
         #endregion
     }

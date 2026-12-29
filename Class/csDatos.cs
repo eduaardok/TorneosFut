@@ -49,9 +49,7 @@ namespace TorneosFut
         #region Login
         public bool Login(string usuario, string clave)
         {
-            if (clave == ObtenerClaveUsuario(usuario))
-                return true;
-            return false;
+            return !string.IsNullOrWhiteSpace(clave) && clave == ObtenerClaveUsuario(usuario);
         }
         public string ObtenerUsuarioDeCorreo(string correo)
         {
