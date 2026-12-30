@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -8,6 +9,7 @@ using System.Net.Http.Headers;
 using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using System.Windows.Forms;
 using TorneosFut;
 using TorneosFut.Class;
@@ -81,7 +83,7 @@ namespace PruebasTorneos
                 char numeroRandom = rnd.Next(0, 10).ToString()[0];
                 id = $"{primeraLetraNombre}{primeraLetraApellido}{letraAleatoriaNombre}{letraAleatoriaApellido}{numeroRandom}";
                 // Verificar si el ID ya existe en la base de datos
-                DataTable dt = csConexion.ListDGV($"SELECT 1 FROM Entrenador WHERE IDEntrenador = '{id}'");
+                DataTable dt = csConexion.ListDGV("SELECT 1 FROM Entrenador WHERE IDEntrenador = @id", new SqlParameter("@id", id));
                 repetir = (dt.Rows.Count > 0);
             } while (repetir); // Si ya existe, se repite el proceso
             return id;
@@ -152,8 +154,9 @@ namespace PruebasTorneos
         public DataTable ListadeEntrenadoresFiltro(string filtro)
         {
             DataTable dt;
-            dt = csConexion.ListDGV($"select IDEntrenador, NombreEntrenador, ApellidoEntrenador, Sexo, FechaNacimiento FROM Entrenador where IDEntrenador like '%{filtro}%' " +
-                $"or NombreEntrenador like '%{filtro}%' or ApellidoEntrenador like '%{filtro}%' or FechaNacimiento like '%{filtro}%'");
+            dt = csConexion.ListDGV("select IDEntrenador, NombreEntrenador, ApellidoEntrenador, Sexo, FechaNacimiento FROM Entrenador where IDEntrenador like '%' + @filtro + '%' " +
+                "or NombreEntrenador like '%' + @filtro + '%' or ApellidoEntrenador like '%' + @filtro + '%' or FechaNacimiento like '%' + @filtro + '%'",
+                new SqlParameter("@filtro", filtro));
             return dt;
         }
         public DataTable ListadeEntrenadores()
@@ -170,20 +173,16 @@ namespace PruebasTorneos
             Sexo = sexo;
             FechaNacimiento= fechaN;
             ImagenEntrenador = imagen;
-            string xmlEntrenador =
-               "<Entrenadores>" +
-               "    <Entrenador>" +
-               $"        <IDEntrenador>{IDEntrenador}</IDEntrenador>" +
-               $"        <NombreEntrenador>{NombreEntrenador}</NombreEntrenador>" +
-               $"        <ApellidoEntrenador>{ApellidoEntrenador}</ApellidoEntrenador>" +
-               $"        <Sexo>{Sexo}</Sexo>" +
-               $"        <FechaNacimiento>{FechaNacimiento.ToString("yyyy-MM-dd")}</FechaNacimiento>" +
-               $"        <ImagenEntrenador>{ImagenEntrenador}</ImagenEntrenador>" +
-               "    </Entrenador>" +
-               "</Entrenadores>";
-
-            string consultaSQL = $"DECLARE @Datos XML = '{xmlEntrenador}'; EXEC spRegistrarEntrenador @Datos;";
-            return csConexion.Consulta(consultaSQL);
+            XElement xmlEntrenador = new XElement("Entrenadores",
+                new XElement("Entrenador",
+                    new XElement("IDEntrenador", IDEntrenador),
+                    new XElement("NombreEntrenador", NombreEntrenador),
+                    new XElement("ApellidoEntrenador", ApellidoEntrenador),
+                    new XElement("Sexo", Sexo),
+                    new XElement("FechaNacimiento", FechaNacimiento.ToString("yyyy-MM-dd")),
+                    new XElement("ImagenEntrenador", ImagenEntrenador)));
+            return csConexion.Consulta("EXEC spRegistrarEntrenador @Datos",
+                new SqlParameter("@Datos", xmlEntrenador.ToString()));
         }
         #endregion
         #region Actualizar
@@ -195,20 +194,16 @@ namespace PruebasTorneos
             Sexo = sexo;
             FechaNacimiento = fechaN;
             ImagenEntrenador = imagen;
-            string xmlEntrenador =
-                "<Entrenadores>" +
-                "    <Entrenador>" +
-                $"        <IDEntrenador>{IDEntrenador}</IDEntrenador>" + 
-                $"        <NombreEntrenador>{NombreEntrenador}</NombreEntrenador>" +
-                $"        <ApellidoEntrenador>{ApellidoEntrenador}</ApellidoEntrenador>" +
-                $"        <Sexo>{Sexo}</Sexo>" +
-                $"        <FechaNacimiento>{FechaNacimiento.ToString("yyyy-MM-dd")}</FechaNacimiento>" +
-                $"        <ImagenEntrenador>{ImagenEntrenador}</ImagenEntrenador>" +
-                "    </Entrenador>" +
-                "</Entrenadores>";
-
-            string consultaSQL = $"DECLARE @Datos XML = '{xmlEntrenador}'; EXEC spEditarEntrenador @Datos;";
-            return csConexion.Consulta(consultaSQL);
+            XElement xmlEntrenador = new XElement("Entrenadores",
+                new XElement("Entrenador",
+                    new XElement("IDEntrenador", IDEntrenador),
+                    new XElement("NombreEntrenador", NombreEntrenador),
+                    new XElement("ApellidoEntrenador", ApellidoEntrenador),
+                    new XElement("Sexo", Sexo),
+                    new XElement("FechaNacimiento", FechaNacimiento.ToString("yyyy-MM-dd")),
+                    new XElement("ImagenEntrenador", ImagenEntrenador)));
+            return csConexion.Consulta("EXEC spEditarEntrenador @Datos",
+                new SqlParameter("@Datos", xmlEntrenador.ToString()));
         }
         #endregion
     }
