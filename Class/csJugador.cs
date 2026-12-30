@@ -6,6 +6,7 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using System.Windows.Forms;
 namespace TorneosFut.Class
 {
@@ -123,8 +124,9 @@ namespace TorneosFut.Class
         public DataTable ListadeJugadoresFiltro(string filtro)
         {
             DataTable dt;
-            dt = csConexion.ListDGV($"select IDJugador,NombreJugador,ApellidoJugador,Sexo,FechaNacimiento, Posicion,Nacionalidad,Peso,Altura,PiernaHabil,ImagenJugador from Jugador where IDJugador like '%{filtro}%' " +
-                    $"or NombreJugador like '%{filtro}%' or ApellidoJugador like '%{filtro}%' or Posicion like '%{filtro}%'");
+            dt = csConexion.ListDGV("select IDJugador,NombreJugador,ApellidoJugador,Sexo,FechaNacimiento, Posicion,Nacionalidad,Peso,Altura,PiernaHabil,ImagenJugador from Jugador where IDJugador like '%' + @filtro + '%' " +
+                    "or NombreJugador like '%' + @filtro + '%' or ApellidoJugador like '%' + @filtro + '%' or Posicion like '%' + @filtro + '%'",
+                    new SqlParameter("@filtro", filtro));
             return dt;
         }
 
@@ -153,23 +155,21 @@ namespace TorneosFut.Class
             PiernaHabil = cmbpierna.Text;
             IDJugador = IDGeneradoIDJugador(NombreJugador,ApellidoJugador);
             ImagenJugador = imagen;
-            string xmlJugador =
-                "<Jugadores>" +
-                "    <Jugador>" +
-                $"        <IDJugador>{IDJugador}</IDJugador>" +
-                $"        <NombreJugador>{NombreJugador}</NombreJugador>" +
-                $"        <ApellidoJugador>{ApellidoJugador}</ApellidoJugador>" +
-                $"        <Sexo>{Sexo}</Sexo>" +
-                $"        <FechaNacimiento>{FechaNacimiento}</FechaNacimiento>" +
-                $"        <Posicion>{Posicion}</Posicion>" +
-                $"        <Nacionalidad>{Nacionalidad}</Nacionalidad>" +
-                $"        <Peso>{Peso}</Peso>" +
-                $"        <Altura>{Altura}</Altura>" +
-                $"        <PiernaHabil>{PiernaHabil}</PiernaHabil>" +
-                $"        <ImagenJugador>{ImagenJugador}</ImagenJugador>" +
-                "    </Jugador>" +
-                "</Jugadores>";
-            if (csConexion.Consulta($"DECLARE @cadenaa VARCHAR(MAX) = '{xmlJugador}'; EXEC spRegistraJugador @cadenaa;"))
+            XElement xmlJugador = new XElement("Jugadores",
+                new XElement("Jugador",
+                    new XElement("IDJugador", IDJugador),
+                    new XElement("NombreJugador", NombreJugador),
+                    new XElement("ApellidoJugador", ApellidoJugador),
+                    new XElement("Sexo", Sexo),
+                    new XElement("FechaNacimiento", FechaNacimiento),
+                    new XElement("Posicion", Posicion),
+                    new XElement("Nacionalidad", Nacionalidad),
+                    new XElement("Peso", Peso),
+                    new XElement("Altura", Altura),
+                    new XElement("PiernaHabil", PiernaHabil),
+                    new XElement("ImagenJugador", ImagenJugador)));
+            if (csConexion.Consulta("EXEC spRegistraJugador @Datos",
+                new SqlParameter("@Datos", xmlJugador.ToString())))
                 return true;
             else
                 return false;
@@ -190,7 +190,7 @@ namespace TorneosFut.Class
                 char numeroRandom = rnd.Next(0, 10).ToString()[0];
                 id = $"{primeraLetraNombre}{primeraLetraApellido}{letraAleatoriaNombre}{letraAleatoriaApellido}{numeroRandom}";
                 // Verificar si el ID ya existe en la base de datos
-                DataTable dt = csConexion.ListDGV($"SELECT 1 FROM Jugador WHERE IDJugador= '{id}'");
+                DataTable dt = csConexion.ListDGV("SELECT 1 FROM Jugador WHERE IDJugador = @id", new SqlParameter("@id", id));
                 repetir = (dt.Rows.Count > 0);
             } while (repetir); // Si ya existe, se repite el proceso
             return id;
@@ -213,23 +213,21 @@ namespace TorneosFut.Class
             PiernaHabil = cmbpierna.Text;
             IDJugador = idJugador;
             ImagenJugador = imagen;
-            string xmlJugador =
-                "<Jugadores>" +
-                "    <Jugador>" +
-                $"        <IDJugador>{IDJugador}</IDJugador>" +
-                $"        <NombreJugador>{NombreJugador}</NombreJugador>" +
-                $"        <ApellidoJugador>{ApellidoJugador}</ApellidoJugador>" +
-                $"        <Sexo>{Sexo}</Sexo>" +
-                $"        <FechaNacimiento>{FechaNacimiento}</FechaNacimiento>" +
-                $"        <Posicion>{Posicion}</Posicion>" +
-                $"        <Nacionalidad>{Nacionalidad}</Nacionalidad>" +
-                $"        <Peso>{Peso}</Peso>" +
-                $"        <Altura>{Altura}</Altura>" +
-                $"        <PiernaHabil>{PiernaHabil}</PiernaHabil>" +
-                $"        <ImagenJugador>{ImagenJugador}</ImagenJugador>" +
-                "    </Jugador>" +
-                "</Jugadores>";
-            if (csConexion.Consulta($"DECLARE @cadenaa VARCHAR(MAX) = '{xmlJugador}'; EXEC spEditarJugador @cadenaa;"))
+            XElement xmlJugador = new XElement("Jugadores",
+                new XElement("Jugador",
+                    new XElement("IDJugador", IDJugador),
+                    new XElement("NombreJugador", NombreJugador),
+                    new XElement("ApellidoJugador", ApellidoJugador),
+                    new XElement("Sexo", Sexo),
+                    new XElement("FechaNacimiento", FechaNacimiento),
+                    new XElement("Posicion", Posicion),
+                    new XElement("Nacionalidad", Nacionalidad),
+                    new XElement("Peso", Peso),
+                    new XElement("Altura", Altura),
+                    new XElement("PiernaHabil", PiernaHabil),
+                    new XElement("ImagenJugador", ImagenJugador)));
+            if (csConexion.Consulta("EXEC spEditarJugador @Datos",
+                new SqlParameter("@Datos", xmlJugador.ToString())))
                 return true;
             else
                 return false;
