@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Net.Http.Headers;
 using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace TorneosFut
 {
@@ -52,7 +54,8 @@ namespace TorneosFut
         public DataTable ListaDeArbitrosFiltro(string filtro)
         {
             DataTable dt; 
-            dt = csConexion.ListDGV($"select * from Arbitro where IDArbitro like '%{filtro}%' or NombreArbitro like '%{filtro}%' or ApellidoArbitro like '%{filtro}%'");
+            dt = csConexion.ListDGV("select * from Arbitro where IDArbitro like '%' + @filtro + '%' or NombreArbitro like '%' + @filtro + '%' or ApellidoArbitro like '%' + @filtro + '%'",
+                new SqlParameter("@filtro", filtro));
             return dt;
         }
         public string GenerarNuevoIDArbitro()
@@ -83,19 +86,15 @@ namespace TorneosFut
             ApellidoArbitro = apellido;
             Correo = correo;
 
-            string xmlArbitro =
-                "<Arbitros>" +
-                "    <Arbitro>" +
-                $"        <IDArbitro>{IDArbitro}</IDArbitro>" +
-                $"        <NombreArbitro>{NombreArbitro}</NombreArbitro>" +
-                $"        <ApellidoArbitro>{ApellidoArbitro}</ApellidoArbitro>" +
-                $"        <Correo>{Correo}</Correo>" +
-                "    </Arbitro>" +
-                "</Arbitros>";
+            XElement xmlArbitro = new XElement("Arbitros",
+                new XElement("Arbitro",
+                    new XElement("IDArbitro", IDArbitro),
+                    new XElement("NombreArbitro", NombreArbitro),
+                    new XElement("ApellidoArbitro", ApellidoArbitro),
+                    new XElement("Correo", Correo)));
 
-            string consultaSQL = $"DECLARE @Datos XML = '{xmlArbitro}'; EXEC spRegistrarArbitro @Datos;";
-
-            return csConexion.Consulta(consultaSQL);
+            return csConexion.Consulta("EXEC spRegistrarArbitro @Datos",
+                new SqlParameter("@Datos", xmlArbitro.ToString()));
         }
         #endregion
         #region Actualizar
@@ -106,19 +105,15 @@ namespace TorneosFut
             ApellidoArbitro = apellido;
             Correo = correo;
 
-            string xmlArbitro =
-                "<Arbitros>" +
-                "    <Arbitro>" +
-                $"        <IDArbitro>{IDArbitro}</IDArbitro>" +
-                $"        <NombreArbitro>{NombreArbitro}</NombreArbitro>" +
-                $"        <ApellidoArbitro>{ApellidoArbitro}</ApellidoArbitro>" +
-                $"        <Correo>{Correo}</Correo>" +
-                "    </Arbitro>" +
-                "</Arbitros>";
+            XElement xmlArbitro = new XElement("Arbitros",
+                new XElement("Arbitro",
+                    new XElement("IDArbitro", IDArbitro),
+                    new XElement("NombreArbitro", NombreArbitro),
+                    new XElement("ApellidoArbitro", ApellidoArbitro),
+                    new XElement("Correo", Correo)));
 
-            string consultaSQL = $"DECLARE @Datos XML = '{xmlArbitro}'; EXEC spEditarArbitro @Datos;";
-
-            return csConexion.Consulta(consultaSQL);
+            return csConexion.Consulta("EXEC spEditarArbitro @Datos",
+                new SqlParameter("@Datos", xmlArbitro.ToString()));
         }
 
         #endregion
