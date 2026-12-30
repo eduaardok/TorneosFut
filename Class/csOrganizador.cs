@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace TorneosFut
 {
@@ -75,17 +77,14 @@ namespace TorneosFut
             NombreEmpresa = nombreEmpresa;
             Telefono = telefono;
             Correo = correo;
-            string xmlOrganizador =
-                "<Organizadores>" +
-                "    <Organizador>" +
-                $"        <IDOrganizador>{IDOrganizador}</IDOrganizador>" +
-                $"        <NombreEmpresa>{NombreEmpresa}</NombreEmpresa>" +
-                $"        <Telefono>{telefono}</Telefono>" +
-                $"        <Correo>{correo}</Correo>" +
-                "    </Organizador>" +
-                "</Organizadores>";
-            string consultaSQL = $"DECLARE  @cadenaa varchar(MAX)= '{xmlOrganizador}'; EXEC spRegistrarOrganizador @cadenaa;";
-            return csConexion.Consulta(consultaSQL);
+            XElement xmlOrganizador = new XElement("Organizadores",
+                new XElement("Organizador",
+                    new XElement("IDOrganizador", IDOrganizador),
+                    new XElement("NombreEmpresa", NombreEmpresa),
+                    new XElement("Telefono", telefono),
+                    new XElement("Correo", correo)));
+            return csConexion.Consulta("EXEC spRegistrarOrganizador @Datos",
+                new SqlParameter("@Datos", xmlOrganizador.ToString()));
         }
         #endregion
         #region Actualizar
@@ -95,18 +94,14 @@ namespace TorneosFut
             NombreEmpresa = nombreEmpresa;
             Telefono = telefono;
             Correo = correo;
-            string xmlOrganizador =
-                "<Organizadores>" +
-                "    <Organizador>" +
-                $"        <IDOrganizador>{IDOrganizador}</IDOrganizador>" +
-                $"        <NombreEmpresa>{NombreEmpresa}</NombreEmpresa>" +
-                $"        <Telefono>{Telefono}</Telefono>" +
-                $"        <Correo>{Correo}</Correo>" +
-                "    </Organizador>" +
-                "</Organizadores>";
-
-            string consultaSQL = $"DECLARE  @cadenaa varchar(MAX)= '{xmlOrganizador}'; EXEC spEditarOrganizador @cadenaa;";
-            return csConexion.Consulta(consultaSQL);
+            XElement xmlOrganizador = new XElement("Organizadores",
+                new XElement("Organizador",
+                    new XElement("IDOrganizador", IDOrganizador),
+                    new XElement("NombreEmpresa", NombreEmpresa),
+                    new XElement("Telefono", Telefono),
+                    new XElement("Correo", Correo)));
+            return csConexion.Consulta("EXEC spEditarOrganizador @Datos",
+                new SqlParameter("@Datos", xmlOrganizador.ToString()));
         }
         #endregion
         public string NombreOrganizador(string ID)
