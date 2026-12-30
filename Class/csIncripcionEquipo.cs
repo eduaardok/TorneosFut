@@ -2,9 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 
 namespace TorneosFut.Class
 {
@@ -80,7 +82,7 @@ namespace TorneosFut.Class
         }
         public bool AgregarInscripcion(int IdTorneo, List<string> listaEquipos, decimal montoAPagar, string fecha)
         {
-            string xmlInscripciones = "<InscripcionEquipos>";
+            XElement xmlInscripciones = new XElement("InscripcionEquipos");
 
             foreach (string IDEquipo in listaEquipos)
             {
@@ -89,22 +91,19 @@ namespace TorneosFut.Class
                 decimal Abono = 0;
                 decimal Saldo = montoAPagar;
 
-                xmlInscripciones +=
-                    $"    <InscripcionEquipo>" +
-                    $"        <IDInscripcion>{IDInscripcion}</IDInscripcion>" +
-                    $"        <IDTorneo>{IdTorneo}</IDTorneo>" +
-                    $"        <IDEquipo>{IDEquipo}</IDEquipo>" +
-                    $"        <Abono>{Abono.ToString("N2").Trim()}</Abono>" +
-                    $"        <Saldo>{Saldo.ToString("N2").Trim()}</Saldo>" +
-                    $"        <MontoAPagar>{montoAPagar.ToString("N2").Trim()}</MontoAPagar>" +
-                    $"        <FechaLimite>{fecha}</FechaLimite>" +
-                    $"        <Estado>{Estado}</Estado>" +
-                    "    </InscripcionEquipo>";
+                xmlInscripciones.Add(new XElement("InscripcionEquipo",
+                    new XElement("IDInscripcion", IDInscripcion),
+                    new XElement("IDTorneo", IdTorneo),
+                    new XElement("IDEquipo", IDEquipo),
+                    new XElement("Abono", Abono.ToString("N2")),
+                    new XElement("Saldo", Saldo.ToString("N2")),
+                    new XElement("MontoAPagar", montoAPagar.ToString("N2")),
+                    new XElement("FechaLimite", fecha),
+                    new XElement("Estado", Estado)));
             }
 
-            xmlInscripciones += "</InscripcionEquipos>";
-
-            return conexion.Consulta($"declare @cadenaa VARCHAR(MAX) = '{xmlInscripciones}'; exec spRegistraInscripcionEquipo @cadenaa;");
+            return conexion.Consulta("exec spRegistraInscripcionEquipo @Datos",
+                new SqlParameter("@Datos", xmlInscripciones.ToString()));
         }
         public bool EliminarInscripcion(string IdEquipo)
         {
