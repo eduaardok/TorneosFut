@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml.Linq;
 using TorneosFut.Class;
 
 namespace TorneosFut
@@ -70,7 +71,8 @@ namespace TorneosFut
         public DataTable ListaDePatrocinadoresFiltro(string filtro)
         {
             DataTable dt;
-            dt = csConexion.ListDGV($"select * from Patrocinador where IDPatrocinador like '%{filtro}%' or NombreEmpresa like '%{filtro}%'");
+            dt = csConexion.ListDGV("select * from Patrocinador where IDPatrocinador like '%' + @filtro + '%' or NombreEmpresa like '%' + @filtro + '%'",
+                new SqlParameter("@filtro", filtro));
             return dt;
         }
         public DataTable ListaDePatrocinadores()
@@ -81,23 +83,24 @@ namespace TorneosFut
         #endregion
 
 
+        private string CrearXmlPatrocinador(string telefono)
+        {
+            XElement patrocinadores = new XElement("Patrocinadores",
+                new XElement("Patrocinador",
+                    new XElement("IDPatrocinador", IDPatrocinador),
+                    new XElement("NombreEmpresa", NombreEmpresa),
+                    new XElement("NombreContacto", Contacto),
+                    new XElement("Telefono", telefono)));
+            return patrocinadores.ToString();
+        }
+
         #region Insertar
         public bool AgregarPatrocinador(string id, string nombre, string contacto, string telefono)
         {
             IDPatrocinador = GenerarNuevoIDPatrocinador();
             NombreEmpresa = nombre;
             Contacto = contacto;
-            string xmlPatrocinador =
-                "<Patrocinadores>" +
-                "    <Patrocinador>" +
-                $"        <IDPatrocinador>{IDPatrocinador}</IDPatrocinador>" +
-                $"        <NombreEmpresa>{NombreEmpresa}</NombreEmpresa>" +
-                $"        <NombreContacto>{Contacto}</NombreContacto>" +
-                $"        <Telefono>{telefono}</Telefono>" +
-                "    </Patrocinador>" +
-                "</Patrocinadores>";
-            string consultaSQL = $"DECLARE  @cadenaa varchar(MAX)= '{xmlPatrocinador}'; EXEC spRegistrarPatrocinador @cadenaa;";
-            return csConexion.Consulta(consultaSQL);
+            return csConexion.Consulta("exec spRegistrarPatrocinador @cadenaa;", new SqlParameter("@cadenaa", CrearXmlPatrocinador(telefono)));
         }
 
         #endregion
@@ -107,34 +110,19 @@ namespace TorneosFut
             IDPatrocinador = id;
             NombreEmpresa = nombre;
             Contacto = contacto;
-            string xmlPatrocinador =
-                "<Patrocinadores>" +
-                "    <Patrocinador>" +
-                $"        <IDPatrocinador>{IDPatrocinador}</IDPatrocinador>" +
-                $"        <NombreEmpresa>{NombreEmpresa}</NombreEmpresa>" +
-                $"        <NombreContacto>{Contacto}</NombreContacto>" +
-                $"        <Telefono>{telefono}</Telefono>" +
-                "    </Patrocinador>" +
-                "</Patrocinadores>";
-            string consultaSQL = $"DECLARE  @cadenaa varchar(MAX)= '{xmlPatrocinador}'; EXEC spEditarPatrocinador @cadenaa;";
-            return csConexion.Consulta(consultaSQL);
+            return csConexion.Consulta("exec spEditarPatrocinador @cadenaa;", new SqlParameter("@cadenaa", CrearXmlPatrocinador(telefono)));
         }
         public bool AsignarPatrocinador(string idPatrocinaddor, int IDTorneo, string tipoPatrocinio, decimal precioPatrocinio, string estado)
         {
-            string xmlPatrocinio =
-                "<PatrocinadorTorneos>" +
-                "    <PatrocinadorTorneo>" +
-                $"        <IDPatrocinador>{idPatrocinaddor}</IDPatrocinador>" +
-                $"        <IDTorneo>{IDTorneo}</IDTorneo>" +
-                $"        <TipoPatrocinio>{tipoPatrocinio}</TipoPatrocinio>" +
-                $"        <PrecioPatrocinio>{precioPatrocinio.ToString("F2").Trim()}</PrecioPatrocinio>" +
-                $"        <Estado>{estado}</Estado>" +
-                "    </PatrocinadorTorneo>" +
-                "</PatrocinadorTorneos>";
+            XElement xmlPatrocinio = new XElement("PatrocinadorTorneos",
+                new XElement("PatrocinadorTorneo",
+                    new XElement("IDPatrocinador", idPatrocinaddor),
+                    new XElement("IDTorneo", IDTorneo),
+                    new XElement("TipoPatrocinio", tipoPatrocinio),
+                    new XElement("PrecioPatrocinio", precioPatrocinio.ToString("F2").Trim()),
+                    new XElement("Estado", estado)));
 
-            string consultaSQL = $"DECLARE @cadenaa VARCHAR(MAX) = '{xmlPatrocinio}'; EXEC spRegistraPatrocinadorTorneo @cadenaa;";
-
-            return csConexion.Consulta(consultaSQL);
+            return csConexion.Consulta("exec spRegistraPatrocinadorTorneo @cadenaa;", new SqlParameter("@cadenaa", xmlPatrocinio.ToString()));
         }
 
         #endregion
