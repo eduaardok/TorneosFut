@@ -104,12 +104,22 @@ namespace Usuarios
                 lblEncabezado.Text = "EDICIÓN DE USUARIO";
                 txtUsuarioBD.ReadOnly = true;
                 btngEnviar.Text = "EDITAR";
-                txtNombre.Text = csDatos.ObtenerNombrePorID(id);
-                txtUsuarioApp.Text = csDatos.ObtenerUsuarioPorID(id);
-                txtClaveApp.Text = csEncriptar.Desencriptar(csDatos.ObtenerClavePorID(id), "futxpert");
-                if (csDatos.ObtenerCorreoPorID(id).Contains('@'))
+                DataRow usuario = csDatos.ObtenerUsuarioPorID(id);
+                if (usuario == null)
                 {
-                    string[] c = csDatos.ObtenerCorreoPorID(id).Split('@');
+                    msg.Text = "No se pudo cargar el usuario.";
+                    msg.Show();
+                    Close();
+                    return;
+                }
+
+                txtNombre.Text = usuario["Nombres"].ToString();
+                txtUsuarioApp.Text = usuario["NombreUsuario"].ToString();
+                txtClaveApp.Text = csEncriptar.Desencriptar(usuario["ClaveUsuario"].ToString(), "futxpert");
+                string correo = usuario["Correo"].ToString();
+                if (correo.Contains('@'))
+                {
+                    string[] c = correo.Split('@');
                     txtCorreo.Text = c[0];
                     int index = cmbCorreos.Items.IndexOf("@" + c[1]);
                     if (index >= 0)
@@ -117,8 +127,8 @@ namespace Usuarios
                     else
                         cmbCorreos.SelectedIndex = -1; // Deja en blanco si no está en la lista
                 }
-                txtUsuarioBD.Text = csDatos.ObtenerUsuarioBDPorID(id);
-                txtClaveBD.Text = csEncriptar.Desencriptar(csDatos.ObtenerClaveBDPorID(id), "futxpert");
+                txtUsuarioBD.Text = usuario["NombreUsuarioBD"].ToString();
+                txtClaveBD.Text = csEncriptar.Desencriptar(usuario["ClaveBD"].ToString(), "futxpert");
             }
         }
 
