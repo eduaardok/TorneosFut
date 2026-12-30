@@ -82,7 +82,7 @@ namespace TorneosFut
             {
                 if (csDatos.EditarEstadio(id, txtNombreEstadio.Text, txtUbicacion.Text, nombreArchivo, img.FileName))
                 {
-                    msg.Text = "Estadio Agregado Correctamente";
+                    msg.Text = "Estadio editado correctamente";
                     msg.Parent = this;
                     msg.Show();
                     Close();
