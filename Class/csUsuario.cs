@@ -104,42 +104,14 @@ namespace TorneosFut
             else
                 return null;
         }
-        public string NombreDeID(string id)
+        public DataRow UsuarioPorID(string id)
         {
-            DataTable dt = csConexion.ListDGV("select Nombres from Usuario where IDUsuario = @id",
-                ParametroId(id));
-            return dt.Rows[0][0].ToString();
+            const string consulta = "select Nombres, NombreUsuario, ClaveUsuario, Correo, NombreUsuarioBD, ClaveBD " +
+                                    "from Usuario where IDUsuario = @id";
+            DataTable datos = csConexion.ListDGV(consulta, ParametroId(id));
+            return datos.Rows.Count == 0 ? null : datos.Rows[0];
         }
-        public string UsuarioDeID(string id)
-        {
-            DataTable dt = csConexion.ListDGV("select NombreUsuario from Usuario where IDUsuario = @id",
-                ParametroId(id));
-            return dt.Rows[0][0].ToString();
-        }
-        public string ClaveDeID(string id)
-        {
-            DataTable dt = csConexion.ListDGV("select ClaveUsuario from Usuario where IDUsuario = @id",
-                ParametroId(id));
-            return dt.Rows[0][0].ToString();
-        }
-        public string CorreoDeID(string id)
-        {
-            DataTable dt = csConexion.ListDGV("select Correo from Usuario where IDUsuario = @id",
-                ParametroId(id));
-            return dt.Rows[0][0].ToString();
-        }
-        public string UsuarioBDDeID(string id)
-        {
-            DataTable dt = csConexion.ListDGV("select NombreUsuarioBD from Usuario where IDUsuario = @id",
-                ParametroId(id));
-            return dt.Rows[0][0].ToString();
-        }
-        public string ClaveBDDeID(string id)
-        {
-            DataTable dt = csConexion.ListDGV("select ClaveBD from Usuario where IDUsuario = @id",
-                ParametroId(id));
-            return dt.Rows[0][0].ToString();
-        }
+
         public string UsuarioDeCorreo(string correo)
         {
             DataTable dt = csConexion.ListDGV("select NombreUsuario from Usuario where Correo = @correo",

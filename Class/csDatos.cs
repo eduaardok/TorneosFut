@@ -83,33 +83,10 @@ namespace TorneosFut
         {
             return csUsuario.ClaveBDDeNombreUsuario(usuario);
         }
-        #region DatosDeID
-        public string ObtenerNombrePorID(string id)
+        public DataRow ObtenerUsuarioPorID(string id)
         {
-            return csUsuario.NombreDeID(id);
+            return csUsuario.UsuarioPorID(id);
         }
-        public string ObtenerUsuarioPorID(string id)
-        {
-            return csUsuario.UsuarioDeID(id);
-        }
-        public string ObtenerClavePorID(string id)
-        {
-            return csUsuario.ClaveDeID(id);
-
-        }
-        public string ObtenerCorreoPorID(string id)
-        {
-            return csUsuario.CorreoDeID(id);
-        }
-        public string ObtenerUsuarioBDPorID(string id)
-        {
-            return csUsuario.UsuarioBDDeID(id);
-        }
-        public string ObtenerClaveBDPorID(string id)
-        {
-            return csUsuario.ClaveBDDeID(id);
-        }
-        #endregion
 
         #endregion
 
