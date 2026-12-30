@@ -133,9 +133,14 @@ namespace TorneosFut.Class
         }
         #endregion
         #region Insertar
+        public string GenerarNuevoIDEstadio()
+        {
+            DataTable dt = csConexion.ListDGV("SELECT ISNULL(MAX(IDEstadio), 0) + 1 FROM Estadio");
+            return dt.Rows[0][0].ToString();
+        }
         public bool AgregarEstadio(string id, string nombre, string ubicacion, string imagen)
         {
-            IDEstadio = id;
+            IDEstadio = GenerarNuevoIDEstadio();
             NombreEstadio = nombre;
             Ubicacion = ubicacion;
             ImagenEstadio = imagen;
