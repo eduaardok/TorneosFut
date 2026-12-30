@@ -166,7 +166,7 @@ namespace TorneosFut
             ActualizarTabla();
         }
 
-        List<string> ObtenerJugadoresElegibles(int idTorneo)
+        List<string> ObtenerJugadoresElegibles(int idTorneo, string idEquipo)
         {
             List<string> lista = new List<string>();
 
@@ -178,11 +178,13 @@ namespace TorneosFut
                 JOIN Torneo t ON t.IDTorneo = @idTorneo
                 WHERE dbo.CalcularEdad(j.FechaNacimiento, t.FechaInicio)
                       BETWEEN t.EdadMin AND t.EdadMax
+                      AND e.IDEquipo = @idEquipo
             ";
 
             SqlConnection cn = new SqlConnection(conexion.CadenaConexion);
             SqlCommand cmd = new SqlCommand(query, cn);
             cmd.Parameters.Add(new SqlParameter("@idTorneo", idTorneo));
+            cmd.Parameters.Add(new SqlParameter("@idEquipo", idEquipo));
 
             cn.Open();
             SqlDataReader rd = cmd.ExecuteReader();
@@ -232,7 +234,9 @@ namespace TorneosFut
             int idT = int.Parse(IdTorneo);
 
             // Mostrar jugadores elegibles (opcional, solo para info)
-            List<string> jugadoresOK = ObtenerJugadoresElegibles(idT);
+            List<string> jugadoresOK = new List<string>();
+            foreach (string idEquipo in listaEquipos)
+                jugadoresOK.AddRange(ObtenerJugadoresElegibles(idT, idEquipo));
 
             if (jugadoresOK.Count > 0)
             {
