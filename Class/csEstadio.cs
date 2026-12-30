@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using System.Windows.Forms;
 
 namespace TorneosFut.Class
@@ -49,7 +51,8 @@ namespace TorneosFut.Class
         public DataTable ListaDeEstadiosFiltro(string filtro)
         {
             DataTable dt;
-            dt = csConexion.ListDGV($"select IDEstadio, NombreEstadio, Ubicacion from Estadio where IDEstadio like '%{filtro}%' or NombreEstadio like '%{filtro}%'");
+            dt = csConexion.ListDGV("select IDEstadio, NombreEstadio, Ubicacion from Estadio where IDEstadio like '%' + @filtro + '%' or NombreEstadio like '%' + @filtro + '%'",
+                new SqlParameter("@filtro", filtro));
             return dt;
         }
         public DataTable ListaDeEstadios()
@@ -137,19 +140,14 @@ namespace TorneosFut.Class
             Ubicacion = ubicacion;
             ImagenEstadio = imagen;
 
-            string xmlEstadio =
-                "<Estadios>" +
-                "    <Estadio>" +
-                $"        <IDEstadio>{IDEstadio}</IDEstadio>" +
-                $"        <NombreEstadio>{NombreEstadio}</NombreEstadio>" +
-                $"        <Ubicacion>{Ubicacion}</Ubicacion>" +
-                $"        <ImagenEstadio>{ImagenEstadio}</ImagenEstadio>" +
-                "    </Estadio>" +
-                "</Estadios>";
-
-            string consultaSQL = $"DECLARE @Datos VARCHAR(MAX) = '{xmlEstadio}'; EXEC spRegistrarEstadio @Datos;";
-
-            return csConexion.Consulta(consultaSQL);
+            XElement xmlEstadio = new XElement("Estadios",
+                new XElement("Estadio",
+                    new XElement("IDEstadio", IDEstadio),
+                    new XElement("NombreEstadio", NombreEstadio),
+                    new XElement("Ubicacion", Ubicacion),
+                    new XElement("ImagenEstadio", ImagenEstadio)));
+            return csConexion.Consulta("EXEC spRegistrarEstadio @Datos",
+                new SqlParameter("@Datos", xmlEstadio.ToString()));
         }
         #endregion
         #region Actualizar
@@ -159,19 +157,14 @@ namespace TorneosFut.Class
             NombreEstadio = nombre;
             Ubicacion = ubicacion;
             ImagenEstadio = imagen;
-            string xmlEstadio =
-                "<Estadios>" +
-                "    <Estadio>" +
-                $"        <IDEstadio>{IDEstadio}</IDEstadio>" +
-                $"        <NombreEstadio>{NombreEstadio}</NombreEstadio>" +
-                $"        <Ubicacion>{Ubicacion}</Ubicacion>" +
-                $"        <ImagenEstadio>{ImagenEstadio}</ImagenEstadio>" +
-                "    </Estadio>" +
-                "</Estadios>";
-
-            string consultaSQL = $"DECLARE @Datos VARCHAR(MAX) = '{xmlEstadio}'; EXEC spEditarEstadio @Datos;";
-
-            return csConexion.Consulta(consultaSQL);
+            XElement xmlEstadio = new XElement("Estadios",
+                new XElement("Estadio",
+                    new XElement("IDEstadio", IDEstadio),
+                    new XElement("NombreEstadio", NombreEstadio),
+                    new XElement("Ubicacion", Ubicacion),
+                    new XElement("ImagenEstadio", ImagenEstadio)));
+            return csConexion.Consulta("EXEC spEditarEstadio @Datos",
+                new SqlParameter("@Datos", xmlEstadio.ToString()));
         }
 
         #endregion
