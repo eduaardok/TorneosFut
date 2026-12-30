@@ -139,7 +139,8 @@ namespace TorneosFut.Class
         public DataTable ListadeTorneofiltro(string filtro)
         {
             DataTable dt;
-            dt = csConexion.ListDGV($"select IDTorneo, NombreTorneo, Usuario, IDOrganizador, FechaInicio, FechaFin, Estado, CostoInscripcion from Torneo where NombreTorneo like '%{filtro}%'");
+            dt = csConexion.ListDGV("select IDTorneo, NombreTorneo, Usuario, IDOrganizador, FechaInicio, FechaFin, Estado, CostoInscripcion from Torneo where NombreTorneo like '%' + @filtro + '%'",
+                                    new SqlParameter("@filtro", filtro));
 
 
             return dt;

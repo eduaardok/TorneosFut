@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -22,8 +23,9 @@ namespace TorneosFut.Class
         }
         public DataTable ListadePartidoFiltro(string filtro, string id)
         {
-            DataTable dt = csConexion.ListDGV($"select IDPartido, Jornada, CONCAT(EquipoLocal, '  vs  ', EquipoVisitante) as Enfrentamiento, GolesLocal, GolesVisitante, Fecha, EstadoPartido, Grupo from  Partido where IDTorneo={id} " +
-                $"and (EquipoLocal like '%{filtro}%' or EquipoVisitante like '%{filtro}%') order by Jornada");
+            DataTable dt = csConexion.ListDGV("select IDPartido, Jornada, CONCAT(EquipoLocal, '  vs  ', EquipoVisitante) as Enfrentamiento, GolesLocal, GolesVisitante, Fecha, EstadoPartido, Grupo from  Partido where IDTorneo=@id " +
+                "and (EquipoLocal like '%' + @filtro + '%' or EquipoVisitante like '%' + @filtro + '%') order by Jornada",
+                new SqlParameter("@id", id), new SqlParameter("@filtro", filtro));
             return dt;
         }
         public DataTable ListadePartido(string id)

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Configuration;
 using System.Data;
 using System.Drawing;
 using System.Linq;
@@ -18,8 +19,8 @@ namespace TorneosFut
     {
         private List<string> archivosAdjuntos = new List<string>();
 
-        private string emailRemitente = $@"fuxpertcompany@gmail.com";
-        private string passwordRemitente = "vgqg dftj ixki cfzy";
+        private string emailRemitente = ConfigurationManager.AppSettings["CorreoRemitente"];
+        private string passwordRemitente = ConfigurationManager.AppSettings["ClaveCorreo"];
         private string servidorSmtp = "smtp.gmail.com";
         private int puertoSmtp = 587;
         private bool usarSSL = true;

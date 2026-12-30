@@ -49,9 +49,7 @@ namespace TorneosFut
         #region Login
         public bool Login(string usuario, string clave)
         {
-            if (clave == ObtenerClaveUsuario(usuario))
-                return true;
-            return false;
+            return !string.IsNullOrWhiteSpace(clave) && clave == ObtenerClaveUsuario(usuario);
         }
         public string ObtenerUsuarioDeCorreo(string correo)
         {
@@ -220,7 +218,6 @@ namespace TorneosFut
                 if (csEquipo.AgregarEquipo(IdEquipo, IdEstadio, nombre, genero, Eqlocal, Eqvisitante, imagen + Path.GetExtension(filename), presidente))
                 {
                     csImagenes.guardarIMG(filename, imagen);
-                    MessageBox.Show("Equipo registrado correctamente");
                     return true;
                 }
                 else
@@ -228,7 +225,7 @@ namespace TorneosFut
             }
             else
             {
-                return true;
+                return false;
             }
         }
         public bool InsertarJugador( TextBox Txtnombre, TextBox txtapellido, ComboBox cmbsexo, DateTimePicker dtpNacimiento,

@@ -31,6 +31,14 @@ namespace TorneosFut
 
         private void AsignarPatrocinio_Load(object sender, EventArgs e)
         {
+            AplicarColores();
+            CargarCombo(cmbTorneos, "SELECT * FROM Torneo", "NombreTorneo");
+            CargarCombo(cmbPatrocinadores, "SELECT * FROM Patrocinador", "NombreEmpresa");
+            cmbPatrocinadores.SelectedIndexChanged += cmbPatrocinadores_SelectedIndexChanged;
+        }
+
+        private void AplicarColores()
+        {
             lblCostoBronce.Tag = "NoCambiar";
             lblCostoPlata.Tag = "NoCambiar";
             lblCostoOro.Tag = "NoCambiar";
@@ -47,7 +55,6 @@ namespace TorneosFut
                 panelOro.FillColor = Color.FromArgb(217, 200, 209);
                 panelBronce.FillColor = Color.FromArgb(217, 200, 209);
                 panelPlata.FillColor = Color.FromArgb(217, 200, 209);
-
             }
             else
             {
@@ -58,27 +65,19 @@ namespace TorneosFut
                 panelBronce.FillColor = Color.FromArgb(40, 45, 50);
                 panelPlata.FillColor = Color.FromArgb(40, 45, 50);
             }
-                DataTable torneooo = conexion.ListDGV($"SELECT * FROM Torneo");
-            cmbTorneos.Items.Clear();
-            foreach (DataRow row in torneooo.Rows)
-            {
-                string nombreTorneo = row["NombreTorneo"].ToString();
-                cmbTorneos.Items.Add(nombreTorneo);
-            }
-            DataTable patro = conexion.ListDGV($"SELECT * FROM Patrocinador");
-            cmbPatrocinadores.Items.Clear();
-            foreach (DataRow row in patro.Rows)
-            {
-                string nombreEmpresa = row["NombreEmpresa"].ToString();
-                cmbPatrocinadores.Items.Add(nombreEmpresa);
-            }
-            cmbPatrocinadores.SelectedIndexChanged += cmbPatrocinadores_SelectedIndexChanged;
-
             panelBronce.CustomBorderThickness = new Padding(2); // Grosor del borde
             panelPlata.CustomBorderThickness = new Padding(2); // Grosor del borde
             panelOro.CustomBorderThickness = new Padding(2); // Grosor del borde
+        }
 
-                                  
+        private void CargarCombo(ComboBox combo, string consulta, string columna)
+        {
+            DataTable dt = conexion.ListDGV(consulta);
+            combo.Items.Clear();
+            foreach (DataRow row in dt.Rows)
+            {
+                combo.Items.Add(row[columna].ToString());
+            }
         }
        
         private void cmbTorneos_SelectedIndexChanged_1(object sender, EventArgs e)
@@ -138,38 +137,31 @@ namespace TorneosFut
 
         private void btnBronce_CheckedChanged(object sender, EventArgs e)
         {
-            if (btnBronce.Checked)
-            {
-                btnPlata.Checked = false;
-                btnOro.Checked = false;
-            }
-            panelBronce.CustomBorderColor = Color.FromArgb(251, 3, 140);
-            panelPlata.CustomBorderColor = Color.White;
-            panelOro.CustomBorderColor = Color.White;
+            MarcarNivel(btnBronce, panelBronce);
         }
 
         private void btnPlata_CheckedChanged(object sender, EventArgs e)
         {
-            if (btnPlata.Checked)
-            {
-                btnBronce.Checked = false;
-                btnOro.Checked = false;
-            }
-            panelPlata.CustomBorderColor = Color.FromArgb(251, 3, 140);
-            panelBronce.CustomBorderColor = Color.White;
-            panelOro.CustomBorderColor = Color.White;
+            MarcarNivel(btnPlata, panelPlata);
         }
 
         private void btnOro_CheckedChanged(object sender, EventArgs e)
         {
-            if (btnOro.Checked)
+            MarcarNivel(btnOro, panelOro);
+        }
+
+        private void MarcarNivel(RadioButton boton, Guna.UI2.WinForms.Guna2Panel panel)
+        {
+            if (boton.Checked)
             {
-                btnBronce.Checked = false;
-                btnPlata.Checked = false;
+                if (boton != btnBronce) btnBronce.Checked = false;
+                if (boton != btnPlata) btnPlata.Checked = false;
+                if (boton != btnOro) btnOro.Checked = false;
             }
-            panelOro.CustomBorderColor = Color.FromArgb(251, 3, 140);
-            panelPlata.CustomBorderColor = Color.White;
             panelBronce.CustomBorderColor = Color.White;
+            panelPlata.CustomBorderColor = Color.White;
+            panelOro.CustomBorderColor = Color.White;
+            panel.CustomBorderColor = Color.FromArgb(251, 3, 140);
         }
 
         private void btnEquipos_Click(object sender, EventArgs e)
